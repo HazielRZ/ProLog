@@ -17,7 +17,6 @@ hombre(marco_antonio_ruiz_zuniga).
 hombre(jose_miguel_ruiz_zuniga).
 mujer(andrea_rodriguez_ochoa).
 
-pareja(haziel_ruiz_zuniga, andrea_rodriguez_ochoa).
 
 % ------------------------------------------------------------------------------
 % PADRES DE HAZIEL (1ª Generación Ascendente)
