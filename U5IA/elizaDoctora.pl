@@ -37,9 +37,10 @@ eliza(Input) :- Input == [adios, '.'],
 
 
 eliza(Input) :-
+	colapsar_entidades(Input, InputNorm),
 	template(Stim, Resp, IndStim),
-	match(Stim, Input),
-	replace0(IndStim, Input, 0, Resp, R),
+	match(Stim, InputNorm),
+	replace0(IndStim, InputNorm, 0, Resp, R),
 	writeln(R),
 	readln(Input1),
 	eliza(Input1), !.
@@ -781,29 +782,35 @@ prima(X, Y) :-
 	primos(X, Y),
 	mujer(X).
 
-normalizar_persona(haziel, haziel_ruiz_zuniga) :- !.
-normalizar_persona(marco, marco_antonio_ruiz_zuniga) :- !.
-normalizar_persona(marco_antonio, marco_antonio_ruiz_zuniga) :- !.
-normalizar_persona(jose_miguel, jose_miguel_ruiz_zuniga) :- !.
-normalizar_persona(andrea, andrea_rodriguez_ochoa) :- !.
-normalizar_persona(beyruth, beyruth_zuniga_santamaria) :- !.
-normalizar_persona(beyrut, beyrut_santamaria_jimenez) :- !.
-normalizar_persona(odiseo, odiseo_zuniga_santamaria) :- !.
-normalizar_persona(pedro, pedro_ruiz_duarte) :- !.
-normalizar_persona(altagracia, altagracia_infante) :- !.
-normalizar_persona(felix, felix_ruiz_carranza) :- !.
-normalizar_persona(gregoria, gregoria_duarte) :- !.
-normalizar_persona(clemente, clemente_ruiz) :- !.
-normalizar_persona(dionica, dionica_carranza) :- !.
-normalizar_persona(rosendo, rosendo_maldonado) :- !.
-normalizar_persona(rafaela, rafaela_cuevas) :- !.
-normalizar_persona(eulogio, eulogio_maldonado) :- !.
-normalizar_persona(evaristo, evaristo_zuniga) :- !.
-normalizar_persona(bernardina, bernardina_albarran) :- !.
-normalizar_persona(moises, moises_santamaria) :- !.
-normalizar_persona(tomasa, tomasa_gutierrez) :- !.
-normalizar_persona(manuel, manuel_santamaria) :- !.
+normalizar_persona(Raw, Persona) :-
+	atom(Raw),
+	downcase_atom(Raw, Low),
+	normalizar_persona_alias(Low, Persona), !.
 normalizar_persona(P, P).
+
+normalizar_persona_alias(haziel, haziel_ruiz_zuniga) :- !.
+normalizar_persona_alias(marco, marco_antonio_ruiz_zuniga) :- !.
+normalizar_persona_alias(marco_antonio, marco_antonio_ruiz_zuniga) :- !.
+normalizar_persona_alias(jose_miguel, jose_miguel_ruiz_zuniga) :- !.
+normalizar_persona_alias(andrea, andrea_rodriguez_ochoa) :- !.
+normalizar_persona_alias(beyruth, beyruth_zuniga_santamaria) :- !.
+normalizar_persona_alias(beyrut, beyrut_santamaria_jimenez) :- !.
+normalizar_persona_alias(odiseo, odiseo_zuniga_santamaria) :- !.
+normalizar_persona_alias(pedro, pedro_ruiz_duarte) :- !.
+normalizar_persona_alias(altagracia, altagracia_infante) :- !.
+normalizar_persona_alias(felix, felix_ruiz_carranza) :- !.
+normalizar_persona_alias(gregoria, gregoria_duarte) :- !.
+normalizar_persona_alias(clemente, clemente_ruiz) :- !.
+normalizar_persona_alias(dionica, dionica_carranza) :- !.
+normalizar_persona_alias(rosendo, rosendo_maldonado) :- !.
+normalizar_persona_alias(rafaela, rafaela_cuevas) :- !.
+normalizar_persona_alias(eulogio, eulogio_maldonado) :- !.
+normalizar_persona_alias(evaristo, evaristo_zuniga) :- !.
+normalizar_persona_alias(bernardina, bernardina_albarran) :- !.
+normalizar_persona_alias(moises, moises_santamaria) :- !.
+normalizar_persona_alias(tomasa, tomasa_gutierrez) :- !.
+normalizar_persona_alias(manuel, manuel_santamaria) :- !.
+normalizar_persona_alias(P, P).
 
 % --- Mapeo de relaciones familiares en lenguaje natural: X es Relacion de P ---
 relacion_familiar(padre, X, P) :- padre(X, P).
@@ -1715,12 +1722,14 @@ elizaInfoEnfermedad(EnfRaw, R) :-
 % --- Flags del Arbol Familiar ---
 sugerir_personas(Raw, Sugerencias) :-
 	atom(Raw),
-	findall(N, (persona(N), sub_atom(N, 0, _, _, Raw)), RawS),
+	downcase_atom(Raw, Low),
+	findall(N, (persona(N), sub_atom(N, 0, _, _, Low)), RawS),
 	sort(RawS, Sugerencias),
 	Sugerencias \= [], !.
 sugerir_personas(Raw, Sugerencias) :-
 	atom(Raw),
-	findall(N, (persona(N), sub_atom(N, _, _, _, Raw)), RawS),
+	downcase_atom(Raw, Low),
+	findall(N, (persona(N), sub_atom(N, _, _, _, Low)), RawS),
 	sort(RawS, Sugerencias).
 
 mensaje_persona_no_encontrada(Raw, R) :-
@@ -1977,6 +1986,71 @@ is0(redundant).
 % =========================================================================
 % 5. MOTOR DE EMPAREJAMIENTO (MATCH) Y REEMPLAZO (REPLACE0)
 % =========================================================================
+
+% --- Preprocesamiento: colapsa entidades compuestas escritas con espacios ---
+token_puntuacion(T) :-
+	member(T, ['.', '?', '!', ',', ';', ':', '(', ')']).
+
+prefijo_bloqueado(T) :-
+	member(T, [el, la, los, las, un, una, unos, unas, de, del, al, y, o, en, es, son, que, quien, quienes, cual, cuales, con, para, por, si, no, mi, tu, su]).
+
+tomar_n(0, Lista, [], Lista) :- !.
+tomar_n(N, [T|Ts], [T|Tomados], Resto) :-
+	N > 0,
+	\+ token_puntuacion(T),
+	N1 is N - 1,
+	tomar_n(N1, Ts, Tomados, Resto).
+
+entidad_compuesta_exacta(Cand, Id) :-
+	persona(Cand), !,
+	Id = Cand.
+entidad_compuesta_exacta(Cand, Id) :-
+	normalizar_persona_alias(Cand, Id),
+	Cand \= Id,
+	persona(Id), !.
+entidad_compuesta_exacta(Cand, Id) :-
+	caballo(Cand, _, _, _, _, _, _, _), !,
+	Id = Cand.
+entidad_compuesta_exacta(Cand, Id) :-
+	normalizar_caballo(Cand, Id),
+	Cand \= Id,
+	caballo(Id, _, _, _, _, _, _, _), !.
+entidad_compuesta_exacta(Cand, Cand) :-
+	sintomade(Cand, _), !.
+entidad_compuesta_exacta(Cand, Cand) :-
+	especialistade(Cand, _), !.
+entidad_compuesta_exacta(Cand, Cand) :-
+	caracteristica_caballo_norm(Cand, _, _), !.
+
+entidad_compuesta_prefijo(Primera, Cand, Res) :-
+	token_a_minuscula(Primera, PrimeraLow),
+	\+ prefijo_bloqueado(PrimeraLow),
+	atom_concat(Cand, '_', Pref),
+	findall(P, (persona(P), sub_atom(P, 0, _, _, Pref)), CoincRaw),
+	sort(CoincRaw, Coinc),
+	Coinc \= [],
+	(	Coinc = [Unico]
+	->	Res = Unico
+	;	Res = Cand
+	).
+
+intentar_colapsar(Tokens, [N|_], Entidad, Resto) :-
+	tomar_n(N, Tokens, Tomados, Resto),
+	Tomados = [Primera|_],
+	maplist(token_a_minuscula, Tomados, Minus),
+	atomic_list_concat(Minus, '_', Cand),
+	(	entidad_compuesta_exacta(Cand, Entidad)
+	;	entidad_compuesta_prefijo(Primera, Cand, Entidad)
+	), !.
+intentar_colapsar(Tokens, [_|Ns], Entidad, Resto) :-
+	intentar_colapsar(Tokens, Ns, Entidad, Resto).
+
+colapsar_entidades([], []) :- !.
+colapsar_entidades(Tokens, [Entidad|RestoNorm]) :-
+	intentar_colapsar(Tokens, [5, 4, 3, 2], Entidad, Resto), !,
+	colapsar_entidades(Resto, RestoNorm).
+colapsar_entidades([T|Ts], [T|RestoNorm]) :-
+	colapsar_entidades(Ts, RestoNorm).
 
 match([], []).
 match([], _) :- true.
