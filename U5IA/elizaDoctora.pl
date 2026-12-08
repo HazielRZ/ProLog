@@ -61,6 +61,8 @@ enfermedad(hepatitis).
 enfermedad(tuberculosis).
 enfermedad(anemia).
 enfermedad(depresion).
+enfermedad(cancer).
+enfermedad(gonorrea).
 
 % --- Alias de nombres de enfermedades para lenguaje natural ---
 normalizar_enfermedad(diabetes, diabetes) :- !.
@@ -127,6 +129,13 @@ sintomade(jaqueca, rubeola).
 sintomade(secrecion, rubeola).
 sintomade(tristeza, depresion).
 sintomade(deprimido, depresion).
+sintomade(perdida_peso, cancer).
+sintomade(fatiga, cancer).
+sintomade(fiebre, cancer).
+sintomade(dolor, cancer).
+sintomade(perdida_apetito, cancer).
+sintomade(manchas_piel, cancer).
+sintomade(dolor_al_orinar, gonorrea).
 
 % --- Declaraciones de medicamentos posibles: medicinade(Medicamento, Enfermedad) ---
 
@@ -159,6 +168,7 @@ medicinade(vitaminas, anemia).
 medicinade(pastillas, hepatitis).
 medicinade(ya_no_estes_triste, depresion).
 medicinade(clonazepam, depresion).
+medicinade(quimio, cancer).
 
 % --- Declaraciones de especialistas recomendados: especialistade(Especialista, Enfermedad) ---
 
@@ -184,10 +194,11 @@ especialistade(medicinageneral, rubeola).
 especialistade(nutricionista, tuberculosis).
 especialistade(medicinageneral, malaria).
 especialistade(psiquiatra, depresion).
+especialistade(oncologo, cancer).
 
 
 % =========================================================================
-% 2. REGLAS DEL SISTEMA EXPERTO (SEGUN GUIA PROLOG.PDF)
+% 2. REGLAS DEL SISTEMA EXPERTO
 % =========================================================================
 
 % Buscar coincidencias de sintomas para una enfermedad E:
