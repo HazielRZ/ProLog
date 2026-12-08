@@ -15,7 +15,7 @@ eliza :-
         write(' | |____| |____ _| |_ / /__ / ____ \\  '), nl,
         write(' |______|______|_____/_____/_/    \\_\\ '), nl,
         write('                .-------.                '), nl,
-        write('                !_______!                '), nl,
+        write('                !___+___!                '), nl,
         write('               (((`\\\\\\ )))               '), nl,
         write('              (((_o_u_o_)))              '), nl,
         write('              ((!       !)''              '), nl,
@@ -41,7 +41,7 @@ eliza(Input) :-
 	template(Stim, Resp, IndStim),
 	match(Stim, InputNorm),
 	replace0(IndStim, InputNorm, 0, Resp, R),
-	writeln(R),
+	imprimir_respuesta(R),
 	readln(Input1),
 	eliza(Input1), !.
 
@@ -1573,7 +1573,8 @@ elizaSintomas(EnfRaw, R) :-
 	enfermedad(Enf),
 	findall(S, sintomade(S, Enf), ListaSintomas),
 	ListaSintomas \= [], !,
-	append(['Los', sintomas, registrados, de, Enf, son, ':'], ListaSintomas, R).
+	intercalar_comas(ListaSintomas, SintomasFmt),
+	append(['Los', sintomas, registrados, de, Enf, son, ':'], SintomasFmt, R).
 elizaSintomas(EnfRaw, R) :-
 	R = ['Lo', siento, ',', no, tengo, sintomas, registrados, para, EnfRaw, '.', 'Consulta', por, diabetes, o, meniere, '.'].
 
@@ -1584,12 +1585,14 @@ elizaEspecialista(TermRaw, R) :-
 	findall(Esp, especialistade(Esp, Enf), ListaRaw),
 	sort(ListaRaw, ListaEsp),
 	ListaEsp \= [], !,
-	append(['Los', especialistas, recomendados, para, tratar, Enf, son, ':'], ListaEsp, R).
+	intercalar_comas(ListaEsp, EspFmt),
+	append(['Los', especialistas, recomendados, para, tratar, Enf, son, ':'], EspFmt, R).
 elizaEspecialista(Sintoma, R) :-
 	findall(Esp, atiende_especialista(Esp, Sintoma), ListaRaw),
 	sort(ListaRaw, ListaEsp),
 	ListaEsp \= [], !,
-	append(['Para', el, sintoma, Sintoma, se, recomienda, acudir, con, ':'], ListaEsp, R).
+	intercalar_comas(ListaEsp, EspFmt),
+	append(['Para', el, sintoma, Sintoma, se, recomienda, acudir, con, ':'], EspFmt, R).
 elizaEspecialista(TermRaw, R) :-
 	R = ['No', encontre, especialistas, asociados, a, TermRaw, '.', 'Intenta', con, diabetes, ',', meniere, o, un, sintoma, especifico, '.'].
 
@@ -1600,12 +1603,14 @@ elizaMedicina(TermRaw, R) :-
 	findall(Med, medicinade(Med, Enf), ListaRaw),
 	sort(ListaRaw, ListaMed),
 	ListaMed \= [], !,
-	append(['Los', medicamentos, posibles, para, Enf, son, ':'], ListaMed, R).
+	intercalar_comas(ListaMed, MedFmt),
+	append(['Los', medicamentos, posibles, para, Enf, son, ':'], MedFmt, R).
 elizaMedicina(Sintoma, R) :-
 	findall(Med, recetade(Med, Sintoma), ListaRaw),
 	sort(ListaRaw, ListaMed),
 	ListaMed \= [], !,
-	append(['Para', el, sintoma, Sintoma, los, medicamentos, posibles, son, ':'], ListaMed, R).
+	intercalar_comas(ListaMed, MedFmt),
+	append(['Para', el, sintoma, Sintoma, los, medicamentos, posibles, son, ':'], MedFmt, R).
 elizaMedicina(TermRaw, R) :-
 	R = ['No', encontre, medicamentos, registrados, para, TermRaw, '.', 'Intenta', consultar, por, diabetes, o, meniere, '.'].
 
@@ -1616,9 +1621,11 @@ elizaReceta(Sintoma, R) :-
 	ListaMed \= [],
 	findall(Enf, sintomade(Sintoma, Enf), EnfRaw),
 	sort(EnfRaw, ListaEnf), !,
-	append(['El', sintoma, Sintoma, se, asocia, con], ListaEnf, Parte1),
+	intercalar_comas(ListaEnf, EnfFmt),
+	intercalar_comas(ListaMed, MedFmt),
+	append(['El', sintoma, Sintoma, se, asocia, con], EnfFmt, Parte1),
 	append(Parte1, ['y', los, medicamentos, posibles, son, ':'], Parte2),
-	append(Parte2, ListaMed, R).
+	append(Parte2, MedFmt, R).
 elizaReceta(Topic, R) :-
 	normalizar_enfermedad(Topic, Enf),
 	enfermedad(Enf), !,
@@ -1634,9 +1641,11 @@ elizaMereceta(TermRaw, R) :-
 	sort(EspRaw, ListaEsp),
 	findall(M, medicinade(M, Enf), MedRaw),
 	sort(MedRaw, ListaMed), !,
-	append(['Para', Enf, '-> Especialistas recomendados:'], ListaEsp, P1),
+	intercalar_comas(ListaEsp, EspFmt),
+	intercalar_comas(ListaMed, MedFmt),
+	append(['Para', Enf, '-> Especialistas recomendados:'], EspFmt, P1),
 	append(P1, ['| Medicamentos posibles:'], P2),
-	append(P2, ListaMed, R).
+	append(P2, MedFmt, R).
 elizaMereceta(TermRaw, R) :-
 	R = ['No', tengo, informacion, combinada, de, especialista, y, receta, para, TermRaw, '.'].
 
@@ -1649,11 +1658,14 @@ elizaDiagnostico1(Sintoma, R) :-
 	sort(EspRaw, ListaEsp),
 	findall(Med, recetade(Med, Sintoma), MedRaw),
 	sort(MedRaw, ListaMed), !,
-	append(['El', sintoma, Sintoma, corresponde, a, ':'], ListaEnf, P1),
+	intercalar_comas(ListaEnf, EnfFmt),
+	intercalar_comas(ListaEsp, EspFmt),
+	intercalar_comas(ListaMed, MedFmt),
+	append(['El', sintoma, Sintoma, corresponde, a, ':'], EnfFmt, P1),
 	append(P1, ['| Especialistas recomendados:'], P2),
-	append(P2, ListaEsp, P3),
+	append(P2, EspFmt, P3),
 	append(P3, ['| Medicamentos posibles:'], P4),
-	append(P4, ListaMed, R).
+	append(P4, MedFmt, R).
 elizaDiagnostico1(TermRaw, R) :-
 	normalizar_enfermedad(TermRaw, Enf),
 	enfermedad(Enf), !,
@@ -1662,8 +1674,11 @@ elizaDiagnostico1(Sintoma, R) :-
 	R = ['No', reconozco, el, sintoma, Sintoma, '.', 'Ejemplos:', polidipsia, ',', poliuria, ',', polifagia, ',', fatiga, ',', vertigo, ',', tinnitus, ',', hipoacusia, ',', presion_oido, '.'].
 
 % --- Auxiliar para formatear porcentaje de coincidencia en diagnostico ---
-calcular_resumen_prob([], _, []).
-calcular_resumen_prob([E|Es], ListaS, [E, '(', Pct, '%', ')'|Resto]) :-
+calcular_resumen_prob([], _, []) :- !.
+calcular_resumen_prob([E], ListaS, [E, '(', Pct, '%', ')']) :- !,
+	diagnostico(ListaS, E, K),
+	Pct is round(K).
+calcular_resumen_prob([E|Es], ListaS, [E, '(', Pct, '%', ')', ','|Resto]) :-
 	diagnostico(ListaS, E, K),
 	Pct is round(K),
 	calcular_resumen_prob(Es, ListaS, Resto).
@@ -1678,11 +1693,13 @@ elizaDiagnostico2(S1, S2, R) :-
 	sort(EspRaw, ListaEsp),
 	findall(Med, (member(E, ListaEnf), medicinade(Med, E)), MedRaw),
 	sort(MedRaw, ListaMed), !,
+	intercalar_comas(ListaEsp, EspFmt),
+	intercalar_comas(ListaMed, MedFmt),
 	append(['Con', los, sintomas, S1, y, S2, '-> Posibles enfermedades y coincidencia:'], ResumenProb, P1),
 	append(P1, ['| Especialistas:'], P2),
-	append(P2, ListaEsp, P3),
+	append(P2, EspFmt, P3),
 	append(P3, ['| Medicamentos posibles:'], P4),
-	append(P4, ListaMed, R).
+	append(P4, MedFmt, R).
 elizaDiagnostico2(S1, S2, R) :-
 	R = ['Ninguna', enfermedad, registrada, coincide, con, los, sintomas, S1, y, S2, '.'].
 
@@ -1696,11 +1713,13 @@ elizaDiagnostico3(S1, S2, S3, R) :-
 	sort(EspRaw, ListaEsp),
 	findall(Med, (member(E, ListaEnf), medicinade(Med, E)), MedRaw),
 	sort(MedRaw, ListaMed), !,
+	intercalar_comas(ListaEsp, EspFmt),
+	intercalar_comas(ListaMed, MedFmt),
 	append(['Con', los, sintomas, S1, ',', S2, y, S3, '-> Posibles enfermedades y coincidencia:'], ResumenProb, P1),
 	append(P1, ['| Especialistas:'], P2),
-	append(P2, ListaEsp, P3),
+	append(P2, EspFmt, P3),
 	append(P3, ['| Medicamentos posibles:'], P4),
-	append(P4, ListaMed, R).
+	append(P4, MedFmt, R).
 elizaDiagnostico3(S1, S2, S3, R) :-
 	R = ['Ninguna', enfermedad, registrada, coincide, con, los, sintomas, S1, ',', S2, y, S3, '.'].
 
@@ -1746,7 +1765,8 @@ sugerir_personas(Raw, Sugerencias) :-
 mensaje_persona_no_encontrada(Raw, R) :-
 	sugerir_personas(Raw, Sug),
 	Sug \= [], !,
-	append(['No', encontre, a, Raw, 'exactamente.', 'Quisiste', decir, ':'], Sug, R).
+	intercalar_comas(Sug, SugFmt),
+	append(['No', encontre, a, Raw, 'exactamente.', 'Quisiste', decir, ':'], SugFmt, R).
 mensaje_persona_no_encontrada(Raw, R) :-
 	R = ['No', encontre, a, Raw, en, el, arbol, familiar, '.', 'Ejemplos:', haziel, ',', juvenal_ruiz_maldonado, ',', beyruth, '.'].
 
@@ -1763,7 +1783,8 @@ elizaFamiliar(Rel, PersonaRaw, R) :-
 	findall(X, relacion_familiar(Rel, X, Persona), LRaw),
 	sort(LRaw, Lista),
 	Lista \= [], !,
-	append(['Resultado', '(', Rel, de, Persona, '):'], Lista, R).
+	intercalar_comas(Lista, ListaFmt),
+	append(['Resultado', '(', Rel, de, Persona, '):'], ListaFmt, R).
 elizaFamiliar(Rel, PersonaRaw, R) :-
 	normalizar_persona(PersonaRaw, Persona),
 	R = ['No', hay, registros, de, Rel, para, Persona, en, el, arbol, familiar, '.'].
@@ -1810,7 +1831,8 @@ elizaParentesco(P1Raw, P2Raw, R) :-
 	findall(Rel, parentesco_especifico(P1, P2, Rel), RRaw),
 	sort(RRaw, Rels),
 	Rels \= [], !,
-	append([P1, es], Rels, P1List),
+	intercalar_comas(Rels, RelsFmt),
+	append([P1, es], RelsFmt, P1List),
 	append(P1List, [de, P2, '.'], R).
 elizaParentesco(P1Raw, P2Raw, R) :-
 	normalizar_persona(P1Raw, P1),
@@ -1828,7 +1850,8 @@ elizaParentesco(P1Raw, P2Raw, R) :-
 	R = ['No', hay, un, parentesco, directo, registrado, entre, P1, y, P2, '.'].
 
 formatear_lista_campo([], [ninguno_registrado]) :- !.
-formatear_lista_campo(Lista, Lista).
+formatear_lista_campo(Lista, ListaFmt) :-
+	intercalar_comas(Lista, ListaFmt).
 
 % --- Flag: Resumen familiar completo de una persona ---
 elizaInfoFamiliar(PersonaRaw, R) :-
@@ -1906,7 +1929,8 @@ elizaInfoCaballo(CaballoRaw, R) :-
 elizaInfoCaballo(CaballoRaw, R) :-
 	sugerir_caballos(CaballoRaw, Sug),
 	Sug \= [], !,
-	append(['No', encontre, el, caballo, CaballoRaw, 'exactamente.', 'Quisiste', decir, ':'], Sug, R).
+	intercalar_comas(Sug, SugFmt),
+	append(['No', encontre, el, caballo, CaballoRaw, 'exactamente.', 'Quisiste', decir, ':'], SugFmt, R).
 elizaInfoCaballo(CaballoRaw, R) :-
 	R = ['No', encontre, el, caballo, CaballoRaw, '.', 'Ejemplos:', almond_eye, ',', kitasan_black, ',', deep_impact, ',', gold_ship, ',', agnes_digital, '.'].
 
@@ -1931,7 +1955,8 @@ elizaCaballosPor1(CaracRaw, R) :-
 	findall(Nombre, (caballo(Id, Nombre, _, _, _, _, _, _), cumple_caracteristica(Id, CaracRaw)), Raw),
 	sort(Raw, Lista),
 	length(Lista, Total),
-	append(['Caballos con', CaracRaw, '(', Total, '):'], Lista, R).
+	intercalar_comas(Lista, ListaFmt),
+	append(['Caballos con', CaracRaw, '(', Total, '):'], ListaFmt, R).
 
 elizaCaballosPor2(C1Raw, _, R) :-
 	\+ caracteristica_caballo(C1Raw, _, _), !,
@@ -1944,7 +1969,8 @@ elizaCaballosPor2(C1Raw, C2Raw, R) :-
 	sort(Raw, Lista),
 	length(Lista, Total),
 	(	Total > 0
-	->	append(['Caballos con', C1Raw, y, C2Raw, '(', Total, '):'], Lista, R)
+	->	intercalar_comas(Lista, ListaFmt),
+		append(['Caballos con', C1Raw, y, C2Raw, '(', Total, '):'], ListaFmt, R)
 	;	R = ['No', hay, caballos, que, cumplan, C1Raw, y, C2Raw, al, mismo, tiempo, '.']
 	).
 
@@ -1998,7 +2024,7 @@ is0(redundant).
 % 5. MOTOR DE EMPAREJAMIENTO (MATCH) Y REEMPLAZO (REPLACE0)
 % =========================================================================
 
-% --- Preprocesamiento: colapsa entidades compuestas escritas con espacios ---
+
 token_puntuacion(T) :-
 	member(T, ['.', '?', '!', ',', ';', ':', '(', ')']).
 
@@ -2279,3 +2305,53 @@ replace0([I|Index], Input, N, Resp, R) :-
 	select(N, Resp, Atom, R1),
 	N1 is N + 1,
 	replace0(Index, Input, N1, R1, R), !.
+
+
+% =========================================================================
+% 5B. FORMATEO NATURAL DE RESPUESTAS
+% =========================================================================
+
+% Imprime una respuesta (lista de tokens o atomo) como texto natural
+imprimir_respuesta(R) :-
+	is_list(R), !,
+	formatear_respuesta(R, Texto),
+	writeln(Texto).
+imprimir_respuesta(R) :-
+	writeln(R).
+
+% Intercala comas entre elementos de listas dinamicas
+intercalar_comas([], []) :- !.
+intercalar_comas([X], [X]) :- !.
+intercalar_comas([X|Xs], [X, ','|Resto]) :-
+	intercalar_comas(Xs, Resto).
+
+% Convierte un token a texto legible (reemplaza '_' por espacio)
+limpiar_token(Token, Texto) :-
+	(	atom(Token)
+	->	Atom = Token
+	;	format(atom(Atom), '~w', [Token])
+	),
+	atomic_list_concat(Partes, '_', Atom),
+	atomic_list_concat(Partes, ' ', Texto).
+
+% Puntuacion que no lleva espacio antes
+sin_espacio_antes(T) :-
+	member(T, [',', '.', '?', '!', ';', ':', ')', ').', '):', '%']).
+
+% Puntuacion que no lleva espacio despues
+sin_espacio_despues('(').
+
+construir_piezas([], []) :- !.
+construir_piezas([T], [S]) :- !,
+	limpiar_token(T, S).
+construir_piezas([T1, T2|Resto], Piezas) :-
+	limpiar_token(T1, S1),
+	construir_piezas([T2|Resto], RestoPiezas),
+	(	(sin_espacio_despues(T1) ; sin_espacio_antes(T2))
+	->	Piezas = [S1|RestoPiezas]
+	;	Piezas = [S1, ' '|RestoPiezas]
+	).
+
+formatear_respuesta(Tokens, Texto) :-
+	construir_piezas(Tokens, Piezas),
+	atomic_list_concat(Piezas, '', Texto).
