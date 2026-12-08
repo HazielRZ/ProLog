@@ -5,8 +5,8 @@
 
 eliza :-
 	writeln('================================================================='),
-	writeln('Hola, mi nombre es Eliza Doctora, tu chatbot Medico y Familiar.'),
-	writeln('Puedes consultar: sintomas, especialistas, medicamentos, diagnostico o arbol familiar.'),
+	writeln('Hola, mi nombre es Eliza Doctora, tu chatbot Medico, Familiar y de Caballos Japoneses.'),
+	writeln('Puedes consultar: sintomas, especialistas, medicamentos, diagnostico, arbol familiar o caballos japoneses.'),
 	writeln('Por favor ingresa tu consulta (solo minusculas sin . al final):'),
 	    write('  ______ _      _____ ______          '), nl,
         write(' |  ____| |    |_   _|___  /   /\\     '), nl,
@@ -27,13 +27,13 @@ eliza :-
 
 % Condiciones de salida
 eliza(Input) :- Input == ['Adios'],
-	writeln('Adios. Espero haberte ayudado con tu consulta medica o familiar.'), !.
+	writeln('Adios. Espero haberte ayudado con tu consulta medica, familiar o de caballos.'), !.
 eliza(Input) :- Input == ['Adios', '.'],
-	writeln('Adios. Espero haberte ayudado con tu consulta medica o familiar.'), !.
+	writeln('Adios. Espero haberte ayudado con tu consulta medica, familiar o de caballos.'), !.
 eliza(Input) :- Input == [adios],
-	writeln('Adios. Espero haberte ayudado con tu consulta medica o familiar.'), !.
+	writeln('Adios. Espero haberte ayudado con tu consulta medica, familiar o de caballos.'), !.
 eliza(Input) :- Input == [adios, '.'],
-	writeln('Adios. Espero haberte ayudado con tu consulta medica o familiar.'), !.
+	writeln('Adios. Espero haberte ayudado con tu consulta medica, familiar o de caballos.'), !.
 
 
 eliza(Input) :-
@@ -781,7 +781,6 @@ prima(X, Y) :-
 	primos(X, Y),
 	mujer(X).
 
-% --- Alias cortos no ambiguos de personas en el arbol familiar ---
 normalizar_persona(haziel, haziel_ruiz_zuniga) :- !.
 normalizar_persona(marco, marco_antonio_ruiz_zuniga) :- !.
 normalizar_persona(marco_antonio, marco_antonio_ruiz_zuniga) :- !.
@@ -924,6 +923,263 @@ parentesco_especifico(X, Y, sobrino) :- sobrino(X, Y).
 parentesco_especifico(X, Y, sobrina) :- sobrina(X, Y).
 parentesco_especifico(X, Y, primo) :- primo(X, Y).
 parentesco_especifico(X, Y, prima) :- prima(X, Y).
+
+
+% =========================================================================
+% 2C. BASE DE CONOCIMIENTOS Y REGLAS DE CABALLOS DE CARRERAS JAPONESES
+% =========================================================================
+
+% --- Base de hechos: caballo(Id, Nombre, Pista, Distancia, VictoriasG1, Era, Estilo, Sexo) ---
+% Cesped (Turf) - Media/Larga (>= 2000m) - 5 o mas G1 - Era Moderna (>= 2010)
+caballo(almond_eye, 'Almond Eye', cesped, media_larga, cinco_o_mas, moderna, delantero, yegua).
+caballo(kitasan_black, 'Kitasan Black', cesped, media_larga, cinco_o_mas, moderna, delantero, macho).
+caballo(chrono_genesis, 'Chrono Genesis', cesped, media_larga, cinco_o_mas, moderna, cerrador, yegua).
+caballo(gold_ship, 'Gold Ship', cesped, media_larga, cinco_o_mas, moderna, cerrador, macho).
+
+% Cesped - Media/Larga - 5 o mas G1 - Era Clasica (< 2010)
+caballo(air_groove, 'Air Groove', cesped, media_larga, cinco_o_mas, clasica, delantero, yegua).
+caballo(tm_opera_o, 'TM Opera O', cesped, media_larga, cinco_o_mas, clasica, delantero, macho).
+caballo(buena_vista, 'Buena Vista', cesped, media_larga, cinco_o_mas, clasica, cerrador, yegua).
+caballo(deep_impact, 'Deep Impact', cesped, media_larga, cinco_o_mas, clasica, cerrador, macho).
+
+% Cesped - Media/Larga - Menos de 5 G1 - Era Moderna (>= 2010)
+caballo(loves_only_you, 'Loves Only You', cesped, media_larga, menos_de_cinco, moderna, delantero, yegua).
+caballo(titleholder, 'Titleholder', cesped, media_larga, menos_de_cinco, moderna, delantero, macho).
+caballo(deirdre, 'Deirdre', cesped, media_larga, menos_de_cinco, moderna, cerrador, yegua).
+caballo(equinox, 'Equinox', cesped, media_larga, menos_de_cinco, moderna, cerrador, macho).
+
+% Cesped - Media/Larga - Menos de 5 G1 - Era Clasica (< 2010)
+caballo(daiwa_scarlet, 'Daiwa Scarlet', cesped, media_larga, menos_de_cinco, clasica, delantero, yegua).
+caballo(silence_suzuka, 'Silence Suzuka', cesped, media_larga, menos_de_cinco, clasica, delantero, macho).
+caballo(mejiro_dober, 'Mejiro Dober', cesped, media_larga, menos_de_cinco, clasica, cerrador, yegua).
+caballo(tokai_teio, 'Tokai Teio', cesped, media_larga, menos_de_cinco, clasica, cerrador, macho).
+
+% Cesped - Milla/Velocidad (< 2000m) - 5 o mas G1 - Era Moderna (>= 2010)
+caballo(gran_alegria, 'Gran Alegria', cesped, milla_velocidad, cinco_o_mas, moderna, delantero, yegua).
+caballo(lord_kanaloa, 'Lord Kanaloa', cesped, milla_velocidad, cinco_o_mas, moderna, delantero, macho).
+caballo(curren_chan, 'Curren Chan', cesped, milla_velocidad, cinco_o_mas, moderna, cerrador, yegua).
+caballo(maurice, 'Maurice', cesped, milla_velocidad, cinco_o_mas, moderna, cerrador, macho).
+
+% Cesped - Milla/Velocidad - 5 o mas G1 - Era Clasica (< 2010)
+caballo(nishino_flower, 'Nishino Flower', cesped, milla_velocidad, cinco_o_mas, clasica, delantero, yegua).
+caballo(taiki_shuttle, 'Taiki Shuttle', cesped, milla_velocidad, cinco_o_mas, clasica, delantero, macho).
+caballo(vodka, 'Vodka', cesped, milla_velocidad, cinco_o_mas, clasica, cerrador, yegua).
+caballo(daitaku_helios, 'Daitaku Helios', cesped, milla_velocidad, cinco_o_mas, clasica, cerrador, macho).
+
+% Cesped - Milla/Velocidad - Menos de 5 G1 - Era Moderna (>= 2010)
+caballo(songline, 'Songline', cesped, milla_velocidad, menos_de_cinco, moderna, delantero, yegua).
+caballo(danon_smash, 'Danon Smash', cesped, milla_velocidad, menos_de_cinco, moderna, delantero, macho).
+caballo(aerolithe, 'Aerolithe', cesped, milla_velocidad, menos_de_cinco, moderna, cerrador, yegua).
+caballo(indy_champ, 'Indy Champ', cesped, milla_velocidad, menos_de_cinco, moderna, cerrador, macho).
+
+% Cesped - Milla/Velocidad - Menos de 5 G1 - Era Clasica (< 2010)
+caballo(aston_machan, 'Aston Machan', cesped, milla_velocidad, menos_de_cinco, clasica, delantero, yegua).
+caballo(sakura_bakushin_o, 'Sakura Bakushin O', cesped, milla_velocidad, menos_de_cinco, clasica, delantero, macho).
+caballo(yukinobijin, 'Yukinobijin', cesped, milla_velocidad, menos_de_cinco, clasica, cerrador, yegua).
+caballo(oguri_cap, 'Oguri Cap', cesped, milla_velocidad, menos_de_cinco, clasica, cerrador, macho).
+
+% Tierra (Dirt) - Media/Larga (>= 2000m) - 5 o mas G1/Jpn1 - Era Moderna (>= 2010)
+caballo(white_fugue, 'White Fugue', tierra, media_larga, cinco_o_mas, moderna, delantero, yegua).
+caballo(hokko_tarumae, 'Hokko Tarumae', tierra, media_larga, cinco_o_mas, moderna, delantero, macho).
+caballo(samba_bean, 'Samba Bean', tierra, media_larga, cinco_o_mas, moderna, cerrador, yegua).
+caballo(chrysoberyl, 'Chrysoberyl', tierra, media_larga, cinco_o_mas, moderna, cerrador, macho).
+
+% Tierra - Media/Larga - 5 o mas G1/Jpn1 - Era Clasica (< 2010)
+caballo(fast_friend, 'Fast Friend', tierra, media_larga, cinco_o_mas, clasica, delantero, yegua).
+caballo(vermilion, 'Vermilion', tierra, media_larga, cinco_o_mas, clasica, delantero, macho).
+caballo(gold_tiara, 'Gold Tiara', tierra, media_larga, cinco_o_mas, clasica, cerrador, yegua).
+caballo(kane_hekili, 'Kane Hekili', tierra, media_larga, cinco_o_mas, clasica, cerrador, macho).
+
+% Tierra - Media/Larga - Menos de 5 G1/Jpn1 - Era Moderna (>= 2010)
+caballo(grand_bridge, 'Grand Bridge', tierra, media_larga, menos_de_cinco, moderna, delantero, yegua).
+caballo(awardee, 'Awardee', tierra, media_larga, menos_de_cinco, moderna, delantero, macho).
+caballo(memory_ko, 'Memory Ko', tierra, media_larga, menos_de_cinco, moderna, cerrador, yegua).
+caballo(ushba_tesoro, 'Ushba Tesoro', tierra, media_larga, menos_de_cinco, moderna, cerrador, macho).
+
+% Tierra - Media/Larga - Menos de 5 G1/Jpn1 - Era Clasica (< 2010)
+caballo(tamuro_cherry, 'Tamuro Cherry', tierra, media_larga, menos_de_cinco, clasica, delantero, yegua).
+caballo(time_paradox, 'Time Paradox', tierra, media_larga, menos_de_cinco, clasica, delantero, macho).
+caballo(seeking_the_pearl, 'Seeking the Pearl', tierra, media_larga, menos_de_cinco, clasica, cerrador, yegua).
+caballo(meisho_samson, 'Meisho Samson', tierra, media_larga, menos_de_cinco, clasica, cerrador, macho).
+
+% Tierra - Milla/Velocidad (< 2000m) - 5 o mas G1/Jpn1 - Era Moderna (>= 2010)
+caballo(grace_tiara, 'Grace Tiara', tierra, milla_velocidad, cinco_o_mas, moderna, delantero, yegua).
+caballo(copano_rickey, 'Copano Rickey', tierra, milla_velocidad, cinco_o_mas, moderna, delantero, macho).
+caballo(one_pond, 'One Pond', tierra, milla_velocidad, cinco_o_mas, moderna, cerrador, yegua).
+caballo(gold_dream, 'Gold Dream', tierra, milla_velocidad, cinco_o_mas, moderna, cerrador, macho).
+
+% Tierra - Milla/Velocidad - 5 o mas G1/Jpn1 - Era Clasica (< 2010)
+caballo(utopia_special, 'Utopia Special', tierra, milla_velocidad, cinco_o_mas, clasica, delantero, yegua).
+caballo(smart_falcon, 'Smart Falcon', tierra, milla_velocidad, cinco_o_mas, clasica, delantero, macho).
+caballo(tm_south_dan, 'T.M. South Dan', tierra, milla_velocidad, cinco_o_mas, clasica, cerrador, yegua).
+caballo(kurofune, 'Kurofune', tierra, milla_velocidad, cinco_o_mas, clasica, cerrador, macho).
+
+% Tierra - Milla/Velocidad - Menos de 5 G1/Jpn1 - Era Moderna (>= 2010)
+caballo(rien_de_rien, 'Rien de Rien', tierra, milla_velocidad, menos_de_cinco, moderna, delantero, yegua).
+caballo(lemon_pop, 'Lemon Pop', tierra, milla_velocidad, menos_de_cinco, moderna, delantero, macho).
+caballo(coronet, 'Coronet', tierra, milla_velocidad, menos_de_cinco, moderna, cerrador, yegua).
+caballo(nonkono_yume, 'Nonkono Yume', tierra, milla_velocidad, menos_de_cinco, moderna, cerrador, macho).
+
+% Tierra - Milla/Velocidad - Menos de 5 G1/Jpn1 - Era Clasica (< 2010)
+caballo(princess_memory, 'Princess Memory', tierra, milla_velocidad, menos_de_cinco, clasica, delantero, yegua).
+caballo(broad_appeal, 'Broad Appeal', tierra, milla_velocidad, menos_de_cinco, clasica, delantero, macho).
+caballo(eishin_preston, 'Eishin Preston', tierra, milla_velocidad, menos_de_cinco, clasica, cerrador, yegua).
+caballo(agnes_digital, 'Agnes Digital', tierra, milla_velocidad, menos_de_cinco, clasica, cerrador, macho).
+
+% --- Reglas de inferencia logica de caballos ---
+pista_de(Id, Pista) :- caballo(Id, _, Pista, _, _, _, _, _).
+distancia_de(Id, Dist) :- caballo(Id, _, _, Dist, _, _, _, _).
+victorias_g1_de(Id, G1) :- caballo(Id, _, _, _, G1, _, _, _).
+era_de(Id, Era) :- caballo(Id, _, _, _, _, Era, _, _).
+estilo_de(Id, Estilo) :- caballo(Id, _, _, _, _, _, Estilo, _).
+sexo_de(Id, Sexo) :- caballo(Id, _, _, _, _, _, _, Sexo).
+
+es_yegua(Id) :- caballo(Id, _, _, _, _, _, _, yegua).
+es_macho(Id) :- caballo(Id, _, _, _, _, _, _, macho).
+es_elite_g1(Id) :- caballo(Id, _, _, _, cinco_o_mas, _, _, _).
+
+buscar_caballo(Pista, Dist, G1, Era, Estilo, Sexo, Nombre) :-
+	caballo(_, Nombre, Pista, Dist, G1, Era, Estilo, Sexo).
+
+% --- Normalizacion y sugerencias para consultas sobre caballos ---
+normalizar_caballo(almond, almond_eye) :- !.
+normalizar_caballo(kitasan, kitasan_black) :- !.
+normalizar_caballo(chrono, chrono_genesis) :- !.
+normalizar_caballo(groove, air_groove) :- !.
+normalizar_caballo(opera, tm_opera_o) :- !.
+normalizar_caballo(opera_o, tm_opera_o) :- !.
+normalizar_caballo(impact, deep_impact) :- !.
+normalizar_caballo(scarlet, daiwa_scarlet) :- !.
+normalizar_caballo(suzuka, silence_suzuka) :- !.
+normalizar_caballo(dober, mejiro_dober) :- !.
+normalizar_caballo(teio, tokai_teio) :- !.
+normalizar_caballo(alegria, gran_alegria) :- !.
+normalizar_caballo(kanaloa, lord_kanaloa) :- !.
+normalizar_caballo(shuttle, taiki_shuttle) :- !.
+normalizar_caballo(helios, daitaku_helios) :- !.
+normalizar_caballo(bakushin, sakura_bakushin_o) :- !.
+normalizar_caballo(sakura_bakushin, sakura_bakushin_o) :- !.
+normalizar_caballo(oguri, oguri_cap) :- !.
+normalizar_caballo(tarumae, hokko_tarumae) :- !.
+normalizar_caballo(tesoro, ushba_tesoro) :- !.
+normalizar_caballo(samson, meisho_samson) :- !.
+normalizar_caballo(rickey, copano_rickey) :- !.
+normalizar_caballo(falcon, smart_falcon) :- !.
+normalizar_caballo(south_dan, tm_south_dan) :- !.
+normalizar_caballo('t.m._south_dan', tm_south_dan) :- !.
+normalizar_caballo(preston, eishin_preston) :- !.
+normalizar_caballo(digital, agnes_digital) :- !.
+normalizar_caballo(C, C).
+
+resolver_caballo(Raw, Id) :-
+	atom(Raw),
+	downcase_atom(Raw, Low),
+	normalizar_caballo(Low, Id),
+	caballo(Id, _, _, _, _, _, _, _), !.
+
+sugerir_caballos(Raw, Sugerencias) :-
+	atom(Raw),
+	downcase_atom(Raw, Low),
+	findall(Id, (caballo(Id, _, _, _, _, _, _, _), sub_atom(Id, 0, _, _, Low)), RawS),
+	sort(RawS, Sugerencias),
+	Sugerencias \= [], !.
+sugerir_caballos(Raw, Sugerencias) :-
+	atom(Raw),
+	downcase_atom(Raw, Low),
+	findall(Id, (caballo(Id, _, _, _, _, _, _, _), sub_atom(Id, _, _, _, Low)), RawS),
+	sort(RawS, Sugerencias).
+
+% --- Mapeo de caracteristicas en lenguaje natural ---
+caracteristica_caballo(TermRaw, Campo, Valor) :-
+	atom(TermRaw),
+	downcase_atom(TermRaw, Term),
+	caracteristica_caballo_norm(Term, Campo, Valor).
+
+caracteristica_caballo_norm(cesped, pista, cesped).
+caracteristica_caballo_norm(turf, pista, cesped).
+caracteristica_caballo_norm(pasto, pista, cesped).
+caracteristica_caballo_norm(tierra, pista, tierra).
+caracteristica_caballo_norm(dirt, pista, tierra).
+caracteristica_caballo_norm(arena, pista, tierra).
+
+caracteristica_caballo_norm(media_larga, distancia, media_larga).
+caracteristica_caballo_norm(larga, distancia, media_larga).
+caracteristica_caballo_norm(media, distancia, media_larga).
+caracteristica_caballo_norm(fondo, distancia, media_larga).
+caracteristica_caballo_norm(milla_velocidad, distancia, milla_velocidad).
+caracteristica_caballo_norm(milla, distancia, milla_velocidad).
+caracteristica_caballo_norm(velocidad, distancia, milla_velocidad).
+caracteristica_caballo_norm(sprint, distancia, milla_velocidad).
+caracteristica_caballo_norm(corta, distancia, milla_velocidad).
+
+caracteristica_caballo_norm(cinco_o_mas, g1, cinco_o_mas).
+caracteristica_caballo_norm(elite, g1, cinco_o_mas).
+caracteristica_caballo_norm(multicampeon, g1, cinco_o_mas).
+caracteristica_caballo_norm(g1_alto, g1, cinco_o_mas).
+caracteristica_caballo_norm(menos_de_cinco, g1, menos_de_cinco).
+caracteristica_caballo_norm(g1_bajo, g1, menos_de_cinco).
+
+caracteristica_caballo_norm(moderna, era, moderna).
+caracteristica_caballo_norm(moderno, era, moderna).
+caracteristica_caballo_norm(actual, era, moderna).
+caracteristica_caballo_norm(clasica, era, clasica).
+caracteristica_caballo_norm(clasico, era, clasica).
+caracteristica_caballo_norm(antigua, era, clasica).
+caracteristica_caballo_norm(antiguo, era, clasica).
+
+caracteristica_caballo_norm(delantero, estilo, delantero).
+caracteristica_caballo_norm(delantera, estilo, delantero).
+caracteristica_caballo_norm(punta, estilo, delantero).
+caracteristica_caballo_norm(puntero, estilo, delantero).
+caracteristica_caballo_norm(nige, estilo, delantero).
+caracteristica_caballo_norm(senko, estilo, delantero).
+caracteristica_caballo_norm(cerrador, estilo, cerrador).
+caracteristica_caballo_norm(cerradora, estilo, cerrador).
+caracteristica_caballo_norm(rematador, estilo, cerrador).
+caracteristica_caballo_norm(sashi, estilo, cerrador).
+caracteristica_caballo_norm(oikomi, estilo, cerrador).
+
+caracteristica_caballo_norm(yegua, sexo, yegua).
+caracteristica_caballo_norm(yeguas, sexo, yegua).
+caracteristica_caballo_norm(hembra, sexo, yegua).
+caracteristica_caballo_norm(hembras, sexo, yegua).
+caracteristica_caballo_norm(macho, sexo, macho).
+caracteristica_caballo_norm(machos, sexo, macho).
+caracteristica_caballo_norm(semental, sexo, macho).
+caracteristica_caballo_norm(sementales, sexo, macho).
+caracteristica_caballo_norm(potro, sexo, macho).
+caracteristica_caballo_norm(potros, sexo, macho).
+
+cumple_caracteristica(Id, TermRaw) :-
+	caracteristica_caballo(TermRaw, Campo, Valor),
+	cumple_caracteristica_campo(Id, Campo, Valor).
+
+cumple_caracteristica_campo(Id, pista, V) :- caballo(Id, _, V, _, _, _, _, _).
+cumple_caracteristica_campo(Id, distancia, V) :- caballo(Id, _, _, V, _, _, _, _).
+cumple_caracteristica_campo(Id, g1, V) :- caballo(Id, _, _, _, V, _, _, _).
+cumple_caracteristica_campo(Id, era, V) :- caballo(Id, _, _, _, _, V, _, _).
+cumple_caracteristica_campo(Id, estilo, V) :- caballo(Id, _, _, _, _, _, V, _).
+cumple_caracteristica_campo(Id, sexo, V) :- caballo(Id, _, _, _, _, _, _, V).
+
+etiqueta_pista(cesped, 'Cesped (Turf)').
+etiqueta_pista(tierra, 'Tierra (Dirt)').
+
+etiqueta_distancia(media_larga, 'Media/Larga (>= 2000m)').
+etiqueta_distancia(milla_velocidad, 'Milla/Velocidad (< 2000m)').
+
+etiqueta_g1(cesped, cinco_o_mas, '5 o mas victorias G1').
+etiqueta_g1(cesped, menos_de_cinco, 'Menos de 5 victorias G1').
+etiqueta_g1(tierra, cinco_o_mas, '5 o mas victorias G1 / Jpn1').
+etiqueta_g1(tierra, menos_de_cinco, 'Menos de 5 victorias G1 / Jpn1').
+
+etiqueta_era(moderna, 'Era Moderna (2010 o posterior)').
+etiqueta_era(clasica, 'Era Clasica (anterior a 2010)').
+
+etiqueta_estilo(delantero, 'Punta o delantero (Nige/Senko)').
+etiqueta_estilo(cerrador, 'Cerrador o rematador (Sashi/Oikomi)').
+
+etiqueta_sexo(yegua, 'Yegua (hembra)').
+etiqueta_sexo(macho, 'Macho').
 
 
 % =========================================================================
@@ -1120,6 +1376,8 @@ template([estan, casados, s(_), y, s(_)], [flagVerificarFamiliarFijo, pareja], [
 template([estan, s(_), y, s(_), casados], [flagVerificarFamiliarFijo, pareja], [1, 3]).
 
 % --- Verificacion si/no general ---
+template([es, s(_), un, caballo, de, s(_)], [flagVerificarCaballo], [1, 5]).
+template([es, s(_), una, yegua, de, s(_)], [flagVerificarCaballo], [1, 5]).
 template([es, s(_), el, s(_), de, s(_)], [flagVerificarFamiliar], [1, 3, 5]).
 template([es, s(_), la, s(_), de, s(_)], [flagVerificarFamiliar], [1, 3, 5]).
 template([es, s(_), un, s(_), de, s(_)], [flagVerificarFamiliar], [1, 3, 5]).
@@ -1183,6 +1441,84 @@ template([esposa, de, s(_)], [flagFamiliar], [0, 2]).
 template([quien, es, s(_)], [flagInfoFamiliar], [2]).
 
 
+% =========================================================================
+% 3C. TEMPLATES CONVERSACIONALES DEL SISTEMA EXPERTO DE CABALLOS JAPONESES
+% =========================================================================
+
+% --- Ficha / informacion de un caballo  ---
+template([ficha, del, caballo, s(_), s(_), s(_)], [flagInfoCaballo3], [3, 4, 5]).
+template([ficha, del, caballo, s(_), s(_)], [flagInfoCaballo2], [3, 4]).
+template([ficha, del, caballo, s(_)], [flagInfoCaballo], [3]).
+template([datos, del, caballo, s(_), s(_), s(_)], [flagInfoCaballo3], [3, 4, 5]).
+template([datos, del, caballo, s(_), s(_)], [flagInfoCaballo2], [3, 4]).
+template([datos, del, caballo, s(_)], [flagInfoCaballo], [3]).
+template([informacion, del, caballo, s(_), s(_), s(_)], [flagInfoCaballo3], [3, 4, 5]).
+template([informacion, del, caballo, s(_), s(_)], [flagInfoCaballo2], [3, 4]).
+template([informacion, del, caballo, s(_)], [flagInfoCaballo], [3]).
+template([info, caballo, s(_), s(_), s(_)], [flagInfoCaballo3], [2, 3, 4]).
+template([info, caballo, s(_), s(_)], [flagInfoCaballo2], [2, 3]).
+template([info, caballo, s(_)], [flagInfoCaballo], [2]).
+template([hablame, del, caballo, s(_), s(_), s(_)], [flagInfoCaballo3], [3, 4, 5]).
+template([hablame, del, caballo, s(_), s(_)], [flagInfoCaballo2], [3, 4]).
+template([hablame, del, caballo, s(_)], [flagInfoCaballo], [3]).
+template([caballo, s(_), s(_), s(_)], [flagInfoCaballo3], [1, 2, 3]).
+template([caballo, s(_), s(_)], [flagInfoCaballo2], [1, 2]).
+template([caballo, s(_)], [flagInfoCaballo], [1]).
+
+% --- Consultas de atributo puntual de un caballo ---
+template([en, que, pista, corre, s(_)], [flagAtributoCaballo, pista], [4]).
+template([que, distancia, corre, s(_)], [flagAtributoCaballo, distancia], [3]).
+template([cual, es, el, estilo, de, s(_)], [flagAtributoCaballo, estilo], [5]).
+template([que, estilo, tiene, s(_)], [flagAtributoCaballo, estilo], [3]).
+template([de, que, era, es, s(_)], [flagAtributoCaballo, era], [4]).
+template([cuantos, g1, tiene, s(_)], [flagAtributoCaballo, g1], [3]).
+template([que, sexo, es, s(_)], [flagAtributoCaballo, sexo], [3]).
+
+% --- Busqueda por 2 caracteristicas ---
+template([que, caballos, son, s(_), y, s(_)], [flagCaballosPor2], [3, 5]).
+template([cuales, caballos, son, s(_), y, s(_)], [flagCaballosPor2], [3, 5]).
+template([caballos, de, s(_), y, s(_)], [flagCaballosPor2], [2, 4]).
+template([caballos, s(_), y, s(_)], [flagCaballosPor2], [1, 3]).
+template([buscar, caballos, s(_), y, s(_)], [flagCaballosPor2], [2, 4]).
+
+% --- Busqueda por 1 caracteristica ---
+template([que, caballos, corren, en, s(_)], [flagCaballosPor1], [4]).
+template([cuales, caballos, corren, en, s(_)], [flagCaballosPor1], [4]).
+template([que, caballos, son, s(_)], [flagCaballosPor1], [3]).
+template([cuales, caballos, son, s(_)], [flagCaballosPor1], [3]).
+template([caballos, que, corren, en, s(_)], [flagCaballosPor1], [4]).
+template([caballos, con, estilo, s(_)], [flagCaballosPor1], [3]).
+template([caballos, estilo, s(_)], [flagCaballosPor1], [2]).
+template([caballos, de, era, s(_)], [flagCaballosPor1], [3]).
+template([caballos, era, s(_)], [flagCaballosPor1], [2]).
+template([caballos, de, pista, s(_)], [flagCaballosPor1], [3]).
+template([caballos, de, s(_)], [flagCaballosPor1], [2]).
+template([buscar, caballos, s(_)], [flagCaballosPor1], [2]).
+template([lista, de, caballos, s(_)], [flagCaballosPor1], [3]).
+
+% --- Ayuda / lista general de caballos  ---
+template([caballos, japoneses], [flagListaCaballos], []).
+template([lista, de, caballos], [flagListaCaballos], []).
+template([mostrar, caballos], [flagListaCaballos], []).
+template([ayuda, de, caballos], [flagListaCaballos], []).
+template([ayuda, caballos], [flagListaCaballos], []).
+template([consultas, de, caballos], [flagListaCaballos], []).
+template([consultas, caballos], [flagListaCaballos], []).
+template([caballos], [flagListaCaballos], []).
+
+% --- Verificacion si/no de atributos de un caballo ---
+template([el, caballo, s(_), corre, en, s(_)], [flagVerificarCaballo], [2, 5]).
+template([el, caballo, s(_), es, una, s(_)], [flagVerificarCaballo], [2, 5]).
+template([el, caballo, s(_), es, un, s(_)], [flagVerificarCaballo], [2, 5]).
+template([el, caballo, s(_), es, de, s(_)], [flagVerificarCaballo], [2, 5]).
+template([el, caballo, s(_), es, s(_)], [flagVerificarCaballo], [2, 4]).
+template([corre, s(_), en, s(_)], [flagVerificarCaballo], [1, 3]).
+template([es, s(_), una, s(_)], [flagVerificarCaballo], [1, 3]).
+template([es, s(_), un, s(_)], [flagVerificarCaballo], [1, 3]).
+template([es, s(_), de, s(_)], [flagVerificarCaballo], [1, 3]).
+template([es, s(_), s(_)], [flagVerificarCaballo], [1, 2]).
+
+
 template([yo, s(_), yo, soy, s(_), '.'], [por, que, 0, eres, 1, '?'], [1, 4]).
 template([yo, s(_), tu, '.'], [why, do, you, 0, me, '?'], [1]).
 template([yo, soy, s(_), '.'], [porque, eres, tu, 0, '?'], [2]).
@@ -1206,7 +1542,7 @@ template([please, s(_), _], ['No', i, can, not, help, ',', i, am, just, a, machi
 template([tell, me, a, s(_), _], ['No', i, can, not, ',', i, am, bad, at, that], []).
 
 % Template por defecto
-template(_, ['Por', favor, explica, un, poco, mas, tu, consulta, '(puedes', preguntar, por, sintomas, ',', especialistas, ',', medicamentos, de, diabetes, o, meniere, ',', o, sobre, el, arbol, familiar, ').'], []).
+template(_, ['Por', favor, explica, un, poco, mas, tu, consulta, '(puedes', preguntar, por, sintomas, ',', especialistas, ',', medicamentos, de, diabetes, o, meniere, ',', arbol, familiar, ',', o, caballos, japoneses, ').'], []).
 
 
 % =========================================================================
@@ -1370,6 +1706,9 @@ elizaInfoEnfermedad(EnfRaw, R) :-
 	normalizar_enfermedad(EnfRaw, Enf),
 	enfermedad(Enf), !,
 	elizaMereceta(Enf, R).
+elizaInfoEnfermedad(CaballoRaw, R) :-
+	resolver_caballo(CaballoRaw, Id), !,
+	elizaInfoCaballo(Id, R).
 elizaInfoEnfermedad(EnfRaw, R) :-
 	R = ['No', cuento, con, una, descripcion, detallada, para, EnfRaw, '.', 'Pregunta', por, diabetes, o, meniere, '.'].
 
@@ -1468,11 +1807,15 @@ elizaParentesco(P1Raw, P2Raw, R) :-
 	normalizar_persona(P2Raw, P2),
 	R = ['No', hay, un, parentesco, directo, registrado, entre, P1, y, P2, '.'].
 
-% --- Auxiliar para formatear secciones de informacion familiar ---
 formatear_lista_campo([], [ninguno_registrado]) :- !.
 formatear_lista_campo(Lista, Lista).
 
 % --- Flag: Resumen familiar completo de una persona ---
+elizaInfoFamiliar(PersonaRaw, R) :-
+	normalizar_persona(PersonaRaw, Persona),
+	\+ persona(Persona),
+	resolver_caballo(PersonaRaw, Id), !,
+	elizaInfoCaballo(Id, R).
 elizaInfoFamiliar(PersonaRaw, R) :-
 	normalizar_persona(PersonaRaw, Persona),
 	\+ persona(Persona), !,
@@ -1496,12 +1839,110 @@ elizaInfoFamiliar(PersonaRaw, R) :-
 	append(P5, ['| Hijos:'], P6),
 	append(P6, HijosOut, R).
 
-% --- Flag: Guia e integrantes principales del arbol familiar ---
+
 elizaListaFamilia(R) :-
 	findall(P, persona(P), Ps),
 	sort(Ps, Unicos),
 	length(Unicos, Total),
 	R = ['El', arbol, familiar, tiene, Total, personas, registradas, '.', 'Integrantes', clave, ':', haziel_ruiz_zuniga, ',', marco_antonio_ruiz_zuniga, ',', jose_miguel_ruiz_zuniga, ',', juvenal_ruiz_maldonado, ',', beyruth_zuniga_santamaria, ',', andrea_rodriguez_ochoa, '.', 'Ejemplos:', 'quien es el padre de haziel', '|', 'quienes son los abuelos de haziel', '|', 'que es juvenal_ruiz_maldonado de haziel', '|', 'es pedro_ruiz_duarte bisabuelo de haziel', '|', 'quien es haziel', '.'].
+
+% --- Flags del Sistema Experto de Caballos  ---
+elizaListaCaballos(R) :-
+	findall(Id, caballo(Id, _, _, _, _, _, _, _), Lista),
+	sort(Lista, Unicos),
+	length(Unicos, Total),
+	R = ['La', base, de, caballos, japoneses, tiene, Total, caballos, registrados, '.', 'Ejemplos:', 'ficha del caballo almond_eye', '|', 'caballo deep impact', '|', 'caballos de cesped y yegua', '|', 'es deep_impact un caballo de cesped', '|', 'en que pista corre lemon_pop', '|', 'quien es gold_ship', '.'].
+
+
+es_puntuacion_caballo(T) :-
+	member(T, ['.', '?', '!', ',', ';', ':']).
+
+token_a_minuscula(T, Low) :-
+	(	atom(T)
+	->	downcase_atom(T, Low)
+	;	format(atom(A), '~w', [T]),
+		downcase_atom(A, Low)
+	).
+
+elizaInfoCaballoLista(PalabrasRaw, R) :-
+	exclude(es_puntuacion_caballo, PalabrasRaw, Limpias),
+	(	Limpias == []
+	->	elizaListaCaballos(R)
+	;	maplist(token_a_minuscula, Limpias, Minus),
+		atomic_list_concat(Minus, '_', IdCand),
+		elizaInfoCaballo(IdCand, R)
+	).
+
+elizaInfoCaballo(CaballoRaw, R) :-
+	resolver_caballo(CaballoRaw, Id), !,
+	caballo(Id, Nombre, Pista, Dist, G1, Era, Estilo, Sexo),
+	etiqueta_pista(Pista, EPista),
+	etiqueta_distancia(Dist, EDist),
+	etiqueta_g1(Pista, G1, EG1),
+	etiqueta_era(Era, EEra),
+	etiqueta_estilo(Estilo, EEstilo),
+	etiqueta_sexo(Sexo, ESexo),
+	R = [Nombre, '(', Id, ')', '| Pista:', EPista, '| Distancia:', EDist, '| G1:', EG1, '| Era:', EEra, '| Estilo:', EEstilo, '| Sexo:', ESexo].
+elizaInfoCaballo(CaballoRaw, R) :-
+	sugerir_caballos(CaballoRaw, Sug),
+	Sug \= [], !,
+	append(['No', encontre, el, caballo, CaballoRaw, 'exactamente.', 'Quisiste', decir, ':'], Sug, R).
+elizaInfoCaballo(CaballoRaw, R) :-
+	R = ['No', encontre, el, caballo, CaballoRaw, '.', 'Ejemplos:', almond_eye, ',', kitasan_black, ',', deep_impact, ',', gold_ship, ',', agnes_digital, '.'].
+
+elizaAtributoCaballo(Atrib, CaballoRaw, R) :-
+	resolver_caballo(CaballoRaw, Id), !,
+	caballo(Id, Nombre, Pista, Dist, G1, Era, Estilo, Sexo),
+	(	Atrib == pista -> etiqueta_pista(Pista, Val), Etq = 'Pista:'
+	;	Atrib == distancia -> etiqueta_distancia(Dist, Val), Etq = 'Distancia predilecta:'
+	;	Atrib == g1 -> etiqueta_g1(Pista, G1, Val), Etq = 'Victorias G1:'
+	;	Atrib == era -> etiqueta_era(Era, Val), Etq = 'Era:'
+	;	Atrib == estilo -> etiqueta_estilo(Estilo, Val), Etq = 'Estilo de carrera:'
+	;	Atrib == sexo -> etiqueta_sexo(Sexo, Val), Etq = 'Sexo:'
+	),
+	R = [Nombre, '->', Etq, Val].
+elizaAtributoCaballo(_, CaballoRaw, R) :-
+	elizaInfoCaballo(CaballoRaw, R).
+
+elizaCaballosPor1(CaracRaw, R) :-
+	\+ caracteristica_caballo(CaracRaw, _, _), !,
+	R = ['No', reconozco, la, caracteristica, CaracRaw, '.', 'Prueba', con, ':', cesped, ',', tierra, ',', media_larga, ',', milla, ',', cinco_o_mas, ',', menos_de_cinco, ',', moderna, ',', clasica, ',', delantero, ',', cerrador, ',', yegua, ',', macho, '.'].
+elizaCaballosPor1(CaracRaw, R) :-
+	findall(Nombre, (caballo(Id, Nombre, _, _, _, _, _, _), cumple_caracteristica(Id, CaracRaw)), Raw),
+	sort(Raw, Lista),
+	length(Lista, Total),
+	append(['Caballos con', CaracRaw, '(', Total, '):'], Lista, R).
+
+elizaCaballosPor2(C1Raw, _, R) :-
+	\+ caracteristica_caballo(C1Raw, _, _), !,
+	elizaCaballosPor1(C1Raw, R).
+elizaCaballosPor2(_, C2Raw, R) :-
+	\+ caracteristica_caballo(C2Raw, _, _), !,
+	elizaCaballosPor1(C2Raw, R).
+elizaCaballosPor2(C1Raw, C2Raw, R) :-
+	findall(Nombre, (caballo(Id, Nombre, _, _, _, _, _, _), cumple_caracteristica(Id, C1Raw), cumple_caracteristica(Id, C2Raw)), Raw),
+	sort(Raw, Lista),
+	length(Lista, Total),
+	(	Total > 0
+	->	append(['Caballos con', C1Raw, y, C2Raw, '(', Total, '):'], Lista, R)
+	;	R = ['No', hay, caballos, que, cumplan, C1Raw, y, C2Raw, al, mismo, tiempo, '.']
+	).
+
+elizaVerificarCaballo(CaballoRaw, _, R) :-
+	\+ resolver_caballo(CaballoRaw, _), !,
+	elizaInfoCaballo(CaballoRaw, R).
+elizaVerificarCaballo(_, CaracRaw, R) :-
+	\+ caracteristica_caballo(CaracRaw, _, _), !,
+	R = ['No', reconozco, la, caracteristica, CaracRaw, '.', 'Prueba', con, ':', cesped, ',', tierra, ',', media_larga, ',', milla, ',', moderna, ',', clasica, ',', delantero, ',', cerrador, ',', yegua, ',', macho, '.'].
+elizaVerificarCaballo(CaballoRaw, CaracRaw, R) :-
+	resolver_caballo(CaballoRaw, Id),
+	caballo(Id, Nombre, _, _, _, _, _, _),
+	cumple_caracteristica(Id, CaracRaw), !,
+	R = ['Si', ',', Nombre, cumple, con, CaracRaw, '.'].
+elizaVerificarCaballo(CaballoRaw, CaracRaw, R) :-
+	resolver_caballo(CaballoRaw, Id),
+	caballo(Id, Nombre, _, _, _, _, _, _),
+	R = ['No', ',', Nombre, no, cumple, con, CaracRaw, '.'].
 
 % --- Flags originales de la plantilla de Eliza ---
 % Lo que le gusta a Eliza: flagLike
@@ -1555,9 +1996,22 @@ replace0([], _, _, Resp, R) :-
 	X == flagListaFamilia,
 	elizaListaFamilia(R), !.
 
+replace0([], _, _, Resp, R) :-
+	nth0(0, Resp, X),
+	X == flagListaCaballos,
+	elizaListaCaballos(R), !.
+
 replace0([], _, _, Resp, R) :- append(Resp, [], R), !.
 
-% --- Reemplazos de Flags de 3 parametros (Diagnostico de 3 sintomas y Verificacion Familiar) ---
+% --- Reemplazos de Flags de 3 parametros ---
+replace0([I1, I2, I3|_], Input, _, Resp, R) :-
+	nth0(0, Resp, X),
+	X == flagInfoCaballo3,
+	nth0(I1, Input, Atom1),
+	nth0(I2, Input, Atom2),
+	nth0(I3, Input, Atom3),
+	elizaInfoCaballoLista([Atom1, Atom2, Atom3], R), !.
+
 replace0([I1, I2, I3|_], Input, _, Resp, R) :-
 	nth0(0, Resp, X),
 	X == flagDiagnostico3,
@@ -1606,12 +2060,52 @@ replace0([I1, I2|_], Input, _, Resp, R) :-
 
 replace0([I1, I2|_], Input, _, Resp, R) :-
 	nth0(0, Resp, X),
+	X == flagInfoCaballo2,
+	nth0(I1, Input, Atom1),
+	nth0(I2, Input, Atom2),
+	elizaInfoCaballoLista([Atom1, Atom2], R), !.
+
+replace0([I1, I2|_], Input, _, Resp, R) :-
+	nth0(0, Resp, X),
+	X == flagCaballosPor2,
+	nth0(I1, Input, C1),
+	nth0(I2, Input, C2),
+	elizaCaballosPor2(C1, C2, R), !.
+
+replace0([I1, I2|_], Input, _, Resp, R) :-
+	nth0(0, Resp, X),
+	X == flagVerificarCaballo,
+	nth0(I1, Input, Caballo),
+	nth0(I2, Input, Carac),
+	elizaVerificarCaballo(Caballo, Carac, R), !.
+
+replace0([I1, I2|_], Input, _, Resp, R) :-
+	nth0(0, Resp, X),
 	X == flagParentesco,
 	nth0(I1, Input, P1),
 	nth0(I2, Input, P2),
 	elizaParentesco(P1, P2, R), !.
 
-% --- Reemplazos de Flags de 1 parametro del Sistema Experto y Arbol Familiar ---
+% --- Reemplazos de Flags de 1 parametro del Sistema Experto, Arbol Familiar y Caballos ---
+replace0([I|_], Input, _, Resp, R) :-
+	nth0(I, Input, Atom),
+	nth0(0, Resp, X),
+	X == flagInfoCaballo,
+	elizaInfoCaballo(Atom, R), !.
+
+replace0([I|_], Input, _, Resp, R) :-
+	nth0(I, Input, Atom),
+	nth0(0, Resp, X),
+	X == flagCaballosPor1,
+	elizaCaballosPor1(Atom, R), !.
+
+replace0([I|_], Input, _, Resp, R) :-
+	nth0(I, Input, Atom),
+	nth0(0, Resp, X),
+	X == flagAtributoCaballo,
+	nth0(1, Resp, Atrib),
+	elizaAtributoCaballo(Atrib, Atom, R), !.
+
 replace0([I|_], Input, _, Resp, R) :-
 	nth0(I, Input, Atom),
 	nth0(0, Resp, X),
